@@ -12,12 +12,14 @@ public class RoomRepository : IRoomRepository
     private readonly RoomDbContext _db;
     private readonly ILogger<RoomRepository> _logger;
 
+    //Inject dependencies
     public RoomRepository(RoomDbContext db, ILogger<RoomRepository> logger)
      {
          _db = db;
          _logger = logger;
      }
 
+    //Returns all rooms, or null if the database call failed
     public async Task<IEnumerable<Room>?> GetAll()
     {
         try
@@ -31,10 +33,12 @@ public class RoomRepository : IRoomRepository
         }
     }
 
+    //Returrn all rooms sorted by status and then room number (used on the home page) or null if the database call failed.
     public async Task<IEnumerable<Room>?> GetAllOrdered()
     {
         try
         {
+            //AsNoTracking skips change tracking
             return await _db.Rooms
             .AsNoTracking()
             .OrderBy(room => room.Status)
@@ -48,6 +52,8 @@ public class RoomRepository : IRoomRepository
         }
     }
 
+    //returns rooms tthat are free in the given time period and fit the group size
+    //roomType is optional
     public async Task <IEnumerable<Room>?> GetAvailableRooms(DateTime startTime, DateTime endTime, int groupSize, string? roomType)
     {
         try
@@ -55,14 +61,19 @@ public class RoomRepository : IRoomRepository
             return await _db.Rooms
             .AsNoTracking()
             .Where(room =>
+            //room myst be open for booking
              room.Status == Room.Availability.Available && 
+             //room must be big enough for the group
              room.Capacity >= groupSize && 
+             //filtter on room ttype if one was chosen.
              (string.IsNullOrEmpty(roomType) || 
              room.RoomType == roomType) && 
+             //Exclude rooms thatt have a booking overlapping the requestted period
              !_db.Bookings.Any(booking => 
                 booking.RoomId == room.RoomId && 
                 booking.StartTime < endTime &&
                 startTime < booking.EndTime))
+            //smallest suitble room first, so largge room are not wasted on small groups
             .OrderBy(room => room.Capacity)
             .ThenBy(room => room.RoomNumber)
             .ToListAsync(); 
@@ -74,6 +85,7 @@ public class RoomRepository : IRoomRepository
         }
     }
 
+    //Return tthe room with the given ID.
     public async Task<Room?> GetRoomById(int id)
     {
         try
@@ -87,6 +99,7 @@ public class RoomRepository : IRoomRepository
         }
     }
 
+    //Saves a new room- Returns true on success, false if saving failed.
     public async Task<bool> Create(Room room)
     {
         try
@@ -102,6 +115,7 @@ public class RoomRepository : IRoomRepository
         }
     }
 
+    //Saves changes tto an existing room.
     public async Task<bool> Update(Room room)
     {
         try
@@ -117,6 +131,7 @@ public class RoomRepository : IRoomRepository
         }
     }
 
+    //Deletes the room with the given ID.
     public async Task<bool> Delete(int id)
     {
         try

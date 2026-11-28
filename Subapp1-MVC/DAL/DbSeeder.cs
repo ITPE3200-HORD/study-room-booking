@@ -6,9 +6,12 @@ using study_room_booking.Models;
 
 namespace study_room_booking.DAL;
 
+//Seeds the dattabase with initial data (a student, an admin user and som roomes).
+//The seeders can be run on every startup.
 public static class DbSeeder
 {
 
+    //Creates a test student user with the Student role. 
     public static async Task SeedStudentAsync(IServiceProvider serviceProvider, IConfiguration configuration)
     {
         var userManager = serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
@@ -26,11 +29,13 @@ public static class DbSeeder
         return;
     }
 
+    //the role must exist befire a user can be added to it.
     if (!await roleManager.RoleExistsAsync(studentRole))
     await roleManager.CreateAsync(new IdentityRole(studentRole));
 
     var user = await userManager.FindByEmailAsync(studentEmail);
 
+    //create the user if it does not already exist.
     if (user == null)
         {
             user = new IdentityUser
@@ -45,14 +50,16 @@ public static class DbSeeder
                 throw new InvalidOperationException(string.Join("; ", result.Errors.Select(exec_hook_info => exec_hook_info.Description)));
         }
 
+        //Make sure the user has the Student role
         if (!await userManager.IsInRoleAsync(user, studentRole))
         {
             var result = await userManager.AddToRoleAsync(user, studentRole);
             if (!result.Succeeded)
                 throw new InvalidOperationException("Could not assign Student role.");
         }
-
     }
+
+    //creates an admin user with the admin role.
     public static async Task SeedAdminAsync(IServiceProvider serviceProvider, IConfiguration configuration)
     {
         var userManager = serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
@@ -78,6 +85,7 @@ public static class DbSeeder
 
         var admin = await userManager.FindByEmailAsync(adminEmail);
 
+        //Create the admin user if it does not already exist.
         if (admin == null)
         {
             admin = new IdentityUser
@@ -95,6 +103,7 @@ public static class DbSeeder
             }
         }
 
+        //make sure the user has the admin role
         if (!await userManager.IsInRoleAsync(admin, adminRole))
         {
             var result = await userManager.AddToRoleAsync(admin, adminRole);
@@ -104,6 +113,7 @@ public static class DbSeeder
         }
     }
     
+    //Adds a few rooms if the rooms table is empty
     public static async Task SeedRoomsAsync(RoomDbContext db)
     {
         if (await db.Rooms.AnyAsync())

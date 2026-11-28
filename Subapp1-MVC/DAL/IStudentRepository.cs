@@ -1,3 +1,7 @@
+//Defines the data access operattions for student
+//Conttrollers depent on this interface instead of the concreete class,
+//which makes the reposittory easy tto replace or mock in tests
+
 using study_room_booking.Models;
 
 namespace study_room_booking.DAL;

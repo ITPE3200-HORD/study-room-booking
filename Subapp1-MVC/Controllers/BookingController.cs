@@ -46,6 +46,7 @@ public class BookingController : Controller
 
     // GET: /Booking/Create
     // Confirmation page shown after the user picks a room from the search results
+    // Only accessible to students
     [HttpGet]
     [Authorize(Roles = "Student")]
     public async Task<IActionResult> Create(

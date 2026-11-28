@@ -13,16 +13,21 @@ public class StudySessionRepository : IStudySessionRepository
     private readonly RoomDbContext _db;
     private readonly ILogger<StudySessionRepository> _logger;
 
+    //Dependencies are injected through the constructor
     public StudySessionRepository(RoomDbContext db, ILogger<StudySessionRepository> logger)
     {
         _db = db;
         _logger = logger;
     }
 
+    //Return study session tthat can currenttly be joined: open, nott yett sttartted and not full
+    //Optionally filtered by a search text (title or subject) and by date
+    //returns null if the database call failed
     public async Task<IEnumerable<StudySession>?> GetOpen(string? subject, DateTime? date)
     {
         try
         {
+            //include loads the realtted data the view needs
             var query = _db.StudySessions
                 .Include(session => session.Booking).ThenInclude(booking => booking.Room)
                 .Include(session => session.Booking).ThenInclude(booking => booking.Student)
@@ -32,6 +37,7 @@ public class StudySessionRepository : IStudySessionRepository
                 session.Booking.StartTime >= DateTime.Now &&
                 session.Participants.Count < session.MaxParticipants);
 
+            //optional filter: case-insensitive search in title and subject
             if (!string.IsNullOrWhiteSpace(subject))
             {
                 var search = subject.Trim().ToLower();
@@ -40,13 +46,14 @@ public class StudySessionRepository : IStudySessionRepository
                     (session.Subject != null && session.Subject.ToLower().Contains(search)));
             }
 
+            //optional filtter: only sessions that sttart in the given day
             if (date.HasValue)
             {
                 var day = date.Value.Date;
                 query = query.Where(session =>
                     session.Booking.StartTime >= day && session.Booking.StartTime < day.AddDays(1));
             }
-
+            //Soonest session first
             return await query.OrderBy(session => session.Booking.StartTime).ToListAsync();
         }
         catch (Exception e)
@@ -55,7 +62,7 @@ public class StudySessionRepository : IStudySessionRepository
             return null;
         }
     }
-
+    //Rreturns the sessions the given sttudent participates in, soonest first or null if the database call failed
     public async Task<IEnumerable<StudySession>?> GetForStudent(int studentId)
     {
         try
@@ -76,6 +83,7 @@ public class StudySessionRepository : IStudySessionRepository
         }
     }
 
+    //Returns a single session with it booking, room, owner and participants or null if the call failed
     public async Task<StudySession?> GetById(int id)
     {
         try
@@ -93,6 +101,7 @@ public class StudySessionRepository : IStudySessionRepository
         }
     }
 
+    //Saves a new study session. Returns true on success, false if saving failed.
     public async Task<bool> Create(StudySession studySession)
     {
         try
@@ -108,6 +117,7 @@ public class StudySessionRepository : IStudySessionRepository
         }
     }
 
+    //Saves changes to an existing study session. Retturns true on success, false if saving failed
     public async Task<bool> Update(StudySession studySession)
     {
         try
@@ -123,10 +133,13 @@ public class StudySessionRepository : IStudySessionRepository
         }
     }
 
+    //Deletes the study session with the given ID. 
+    //Returns false if the session does not exist or the deletion failed
     public async Task<bool> Delete(int id)
     {
         try
         {
+            //FindAsync lloks up the session by primary key
             var studySession = await _db.StudySessions.FindAsync(id);
             if (studySession == null)
             {
@@ -144,6 +157,7 @@ public class StudySessionRepository : IStudySessionRepository
         }
     }
 
+    //Checks if a study session already exist for the given booking
     // A booking can only have one study session (one-to-one)
     public async Task<bool> ExistsForBooking(int bookingId)
     {
@@ -158,6 +172,7 @@ public class StudySessionRepository : IStudySessionRepository
         }
     }
 
+    //Adds a studentt as a participant in a session
     public async Task<bool> AddParticipant(SessionParticipant participant)
     {
         try
@@ -174,6 +189,8 @@ public class StudySessionRepository : IStudySessionRepository
         }
     }
 
+    //Removes a student from a session
+    //Returns false if the participant does not exist or the deletin failed
     public async Task<bool> RemoveParticipant(int studySessionId, int studentId)
     {
         try
