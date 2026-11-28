@@ -8,6 +8,7 @@ using study_room_booking.DAL;
 
 namespace study_room_booking.Controllers;
 
+//Handles the logged-in user's personal page. Only students have access.
 [Authorize(Roles = "Student")]
 public class MyPageController : Controller
 {
@@ -16,6 +17,7 @@ public class MyPageController : Controller
     private readonly ILogger<MyPageController> _logger;
     private readonly IStudySessionRepository _studySessionRepository;
 
+    //Dependencies are injected through the constructor
     public MyPageController(IStudentRepository studentRepository, IBookingRepository bookingRepository, ILogger<MyPageController> logger, IStudySessionRepository studySessionRepository)
     {
         _studentRepository = studentRepository;
@@ -25,6 +27,7 @@ public class MyPageController : Controller
     }
 
     // GET: /MyPage/MyPage
+    //Shows the user's bookings and study sessions.
     [HttpGet]
     public async Task<IActionResult> MyPage()
     {
@@ -38,6 +41,8 @@ public class MyPageController : Controller
         try
         {
             var student = await _studentRepository.GetByIdentityUserId(userId);
+
+            //Bookings are linked to the identity user, not the studentt profile.
             var bookings = await _bookingRepository.GetByUserId(userId);
 
             if (bookings == null)
@@ -71,7 +76,7 @@ public class MyPageController : Controller
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Failed to load MyPage for userr {userId}.", userId);
+            _logger.LogError(e, "Failed to load MyPage for user {userId}.", userId);
             return StatusCode(500, "Internal serverr error");
         }
     }

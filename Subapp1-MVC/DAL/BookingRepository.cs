@@ -19,6 +19,7 @@ public class BookingRepository : IBookingRepository
         _logger = logger;
     }
 
+    //Returns all booking or null if the database call failed
     public async Task<IEnumerable<Booking>?> GetAll()
     {
         try
@@ -33,6 +34,7 @@ public class BookingRepository : IBookingRepository
         }
     }
 
+    //Returrns a single booking with its room, student and study session or null if it doen't exist, or the datebase failed
     public async Task<Booking?> GetBookingById(int id)
     {
         try
@@ -50,6 +52,7 @@ public class BookingRepository : IBookingRepository
         }
     }
 
+    //saves a new booking. Returns true on success, false if saving failed.
     public async Task<bool> Create(Booking booking)
     {
         try
@@ -65,6 +68,7 @@ public class BookingRepository : IBookingRepository
         }
     }
 
+    //Saves changes to an existting booking. Returns true on success, false if saving failed
     public async Task<bool> Update(Booking booking)
     {
         try
@@ -80,6 +84,7 @@ public class BookingRepository : IBookingRepository
         }
     }
 
+    //Deletes tthe booking with the given ID.
     public async Task<bool> Delete(int id)
     {
         try
@@ -141,10 +146,12 @@ public class BookingRepository : IBookingRepository
         }
     }
 
+    //Returns all booking tthat belong to the given Identity user or null if the database call failed.
     public async Task<IEnumerable<Booking>?> GetByUserId(string userId)
     {
         try
         {
+            //Bookings are linked to the student, and the studen is linked to the Identitty user, so we filtter through Student.IdentityUserId
             return await _db.Bookings
                 .Include(b => b.Room)
                 .Include(b => b.Student)

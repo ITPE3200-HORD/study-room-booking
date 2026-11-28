@@ -7,6 +7,7 @@ using study_room_booking.ViewModels;
 
 namespace study_room_booking.Controllers;
 
+//Handles editing, deleting, joining and leaving sttudy sessions.
 [Authorize]
 public class StudySessionController : Controller
 {
@@ -14,6 +15,7 @@ public class StudySessionController : Controller
     private readonly IStudentRepository _studentRepository;
     private readonly ILogger<StudySessionController> _logger;
 
+    //Dependencies
     public StudySessionController(
         IStudySessionRepository studySessionRepository,
         IStudentRepository studentRepository,
@@ -42,6 +44,7 @@ public class StudySessionController : Controller
     }
 
     // GET: /StudySession/Update/5
+    //Shows the update form pre-filled with the session's current values. Only the the owner can edit
     [HttpGet]
     [Authorize(Roles = "Admin,Student")]
     public async Task<IActionResult> Update(int id)
@@ -50,7 +53,7 @@ public class StudySessionController : Controller
 
         if (session == null)
             return NotFound();
-
+        //Only the student who owns the session or admin may edit it
         if (!User.IsInRole("Admin") && !IsOwner(session))
             return Forbid();
 
@@ -67,6 +70,7 @@ public class StudySessionController : Controller
     }
 
     // POST: /StudySession/Update/5
+    //Validates and saved changes to a study session. Only the owner can update.
     [HttpPost]
     [Authorize(Roles = "Admin,Student")]
     [ValidateAntiForgeryToken]
@@ -84,6 +88,7 @@ public class StudySessionController : Controller
         if (!User.IsInRole("Admin") && !IsOwner(session))
             return Forbid();
 
+        //the limit cannot be lowered below the number of people who have already joined
         if (ModelState.IsValid &&
             model.MaxParticipants < session.Participants.Count)
         {
@@ -92,6 +97,7 @@ public class StudySessionController : Controller
                 $"The session already has {session.Participants.Count} participants.");
         }
 
+        //the limit (of participant)  cannot exceed the capacity of the booked rom
         if (ModelState.IsValid &&
             session.Booking.Room != null &&
             model.MaxParticipants > session.Booking.Room.Capacity)
@@ -104,6 +110,7 @@ public class StudySessionController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
+        //Apply changes. Emptty subjects are stored as null.
         session.Title = model.Title.Trim();
         session.Subject = string.IsNullOrWhiteSpace(model.Subject)
             ? null
@@ -130,6 +137,7 @@ public class StudySessionController : Controller
     }
 
     // POST: /StudySession/Delete/5
+    //Deletes a study session. Only the owner can delete it.
     [HttpPost]
     [Authorize(Roles = "Admin,Student")]
     [ValidateAntiForgeryToken]
@@ -160,6 +168,7 @@ public class StudySessionController : Controller
         return RedirectToAction("MyPage", "MyPage");
     }
 
+    //checks wether the logged-in user is thee student who made tthe booking 
     private bool IsOwner(StudySession session)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -169,6 +178,7 @@ public class StudySessionController : Controller
     }
 
     // POST: /StudySession/Join/5
+    //Adds the logged-in student as a participant if the session allows it.
     [HttpPost]
     [Authorize(Roles = "Student")]
     [ValidateAntiForgeryToken]
@@ -183,12 +193,14 @@ public class StudySessionController : Controller
             ? null
             : await _studentRepository.GetByIdentityUserId(userId);
 
+        //Joining requires a student profile
         if (student == null)
         {
             TempData["ErrorMessage"] = "You need a student profile to join.";
             return RedirectToAction("Index", "Home");
         }
 
+        //check the joining rules in order.
         string? error = null;
 
         if (!session.IsOpen)
@@ -206,6 +218,7 @@ public class StudySessionController : Controller
             return RedirectToAction("Index", "Home");
         }
 
+        //All checks passed: add the student as a participant.
         var added = await _studySessionRepository.AddParticipant(
             new SessionParticipant
             {
@@ -224,6 +237,7 @@ public class StudySessionController : Controller
     }
 
     // POST: /StudySession/Leave/5
+    //Removed the logged-in sttudent from a session they have joined. The owner cannot leave.
     [HttpPost]
     [Authorize(Roles = "Student")]
     [ValidateAntiForgeryToken]
@@ -234,11 +248,13 @@ public class StudySessionController : Controller
         if (session == null)
             return NotFound();
 
+        //Find the student prrofile for the logged-in user (null if there is none)
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         var student = userId == null
             ? null
             : await _studentRepository.GetByIdentityUserId(userId);
 
+        //User mutt be a participant to leave
         if (student == null ||
             !session.Participants.Any(p => p.StudentId == student.StudentId))
         {
@@ -246,6 +262,7 @@ public class StudySessionController : Controller
             return RedirectToAction("MyPage", "MyPage");
         }
 
+        //if owner wantt tto leave the session, session must be deleted
         if (IsOwner(session))
         {
             TempData["ErrorMessage"] = "You own this session. Delete it instead of leaving.";

@@ -8,6 +8,7 @@ using System.Security.Cryptography.X509Certificates;
 
 namespace study_room_booking.Controllers;
 
+//Admin-only controller for managing students
 [Authorize(Roles = "Admin")]
 
 public class StudentController : Controller
@@ -16,6 +17,7 @@ public class StudentController : Controller
     private readonly UserManager<IdentityUser> _userManager;
     private readonly ILogger<StudentController> _logger;
 
+    //Dependencies injected through constructor
     public StudentController(
         IStudentRepository studentRepository,
         UserManager<IdentityUser> userManager,
@@ -28,6 +30,7 @@ public class StudentController : Controller
 
 
     //Get: /Student/Create
+    //Shows an emptty form for creating a new student
     [HttpGet]
     public IActionResult Create()
     {
@@ -35,6 +38,8 @@ public class StudentController : Controller
     }
 
     //POST: /Student/Create
+    //Creates an Identity user, assigns the Student role and saved tthe student profile.
+    //Each step thatt fails rolls back tthe Identitty userr so no orphaned accounts remain.
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create (StudentCreateViewModel model)
@@ -42,16 +47,19 @@ public class StudentController : Controller
         if (!ModelState.IsValid)
         return View(model);
 
+        //Build the login account; trim to avoid accidental whitespace
         var user = new IdentityUser
         {
             UserName = model.Username.Trim(),
             Email = model.Email.Trim()
         };
 
+        //Step 1: create tthe Identity user. Also validates the password againstt the Identity rules.
         var createUserResult = await _userManager.CreateAsync(user, model.Password);
 
         if (!createUserResult.Succeeded)
         {
+            //Show Identity's errror
             foreach (var error in createUserResult.Errors)
                 ModelState.AddModelError(string.Empty, error.Description);
 
@@ -59,10 +67,12 @@ public class StudentController : Controller
         }
 
         //Student-role must exist before it can be assigned
+        //Step 2: assign Studen role
         var addRoleResult = await _userManager.AddToRoleAsync(user, "Student");
 
         if (!addRoleResult.Succeeded)
         {
+            //remove the user so we do not leave an account without a role
             await _userManager.DeleteAsync(user);
 
             foreach (var error in addRoleResult.Errors)
@@ -71,6 +81,7 @@ public class StudentController : Controller
                 return View(model);
         }
 
+        //Step 3: creatte the sttudent profilee and link it to the Identity user
         var student = new Student
         {
             FullName= model.FullName.Trim(),
@@ -79,6 +90,7 @@ public class StudentController : Controller
 
         if (!await _studentRepository.Create(student))
         {
+            //Remove tthe userr so we do not leave an accountt without a profile
             await _userManager.DeleteAsync(user);
 
             ModelState.AddModelError(
@@ -92,9 +104,11 @@ public class StudentController : Controller
     }
 
     // GET: /Student/Table
+    //Shows a ttable of all students
     public async Task<IActionResult> Table()
     {
         var students = await _studentRepository.GetAll();
+
         if (students == null)
         {
             _logger.LogError("[StudentController] Failed to retrieve students from repository");
@@ -111,6 +125,7 @@ public class StudentController : Controller
     // Update saves the Identity account first; Delete removes the Student profile first.
 
     // GET: /Student/Update
+    // Shows the update form pre-filled with the student's current information
     [HttpGet]
     public async Task<IActionResult> Update(int id)
     {
@@ -132,6 +147,7 @@ public class StudentController : Controller
     }
 
     // POST: /Student/Update/{id}
+    //Update the Identity account first, then the student profile
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(StudentUpdateViewModel model)
@@ -149,6 +165,7 @@ public class StudentController : Controller
             return NotFound();
         }
 
+        //Find the Identity user linked to this student
         var user = await _userManager.FindByIdAsync(student.IdentityUserId);
         if (user == null)
         {
@@ -185,6 +202,7 @@ public class StudentController : Controller
     }
 
     // GET: /Student/Delete/{id}
+    //Shows a confirmation page before tthe student is deleted.
     [HttpGet]
     public async Task<IActionResult> Delete(int id)
     {
@@ -199,6 +217,7 @@ public class StudentController : Controller
     }
 
     // POST: /Student/DeleteConfirmed
+    //Deletes the student profile and then the linked Identity account
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
@@ -217,6 +236,7 @@ public class StudentController : Controller
             return BadRequest("Failed to delete student.");
         }
 
+        //Delete the linked Identitty account
         var user = await _userManager.FindByIdAsync(student.IdentityUserId);
         if (user != null)
         {
