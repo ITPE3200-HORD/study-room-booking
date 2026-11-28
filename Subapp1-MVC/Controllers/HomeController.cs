@@ -31,12 +31,14 @@ public class HomeController : Controller
             var rooms = await _roomRepository.GetAllOrdered();
             var openStudySession = await _studySessionRepository.GetOpen(null, null);
 
+            //Null means a repository failed to retrieve data 
             if (rooms == null || openStudySession == null)
             {
                 _logger.LogError("Could nott load data for the homepage.");
                 return StatusCode(500, "Data could nott be rettrrieved.");
             }
 
+            //build the view model that he home page needs
             var viewModel = new HomeIndexViewModel
             {
                 Rooms = rooms.ToList(),
@@ -53,6 +55,7 @@ public class HomeController : Controller
     }
 
     // GET: /Home/Book
+    // Show the vooking page and fetches available rooms based on the search criteria
     [HttpGet]
     public async Task<IActionResult> Book([FromQuery] BookViewModel model)
     {
@@ -61,18 +64,22 @@ public class HomeController : Controller
             return View(model);
         }
 
+        //Combine the date and time into a single DateTime
         var startTime = model.Date.ToDateTime(model.StartTime);
 
+        //dot net allow bookings in the past
         if (startTime < DateTime.Now)
         {
             ModelState.AddModelError(nameof(BookViewModel.StartTime), "Choose a start time in the future.");
             return View(model);
         }
 
+        //calculate the end time based on the duration
         var endTime = startTime.AddMinutes(model.DurationMinutes);
 
         try
         {
+            //Get rooms that are free in the time slot and match the group size and room type
             var availableRooms = await _roomRepository.GetAvailableRooms(
                 startTime, endTime, model.GroupSize, model.RoomType);
 
@@ -82,6 +89,8 @@ public class HomeController : Controller
 
                 return StatusCode(500, "Available rooms could not be retrieved. Please ttry again later.");
             }
+        
+            // storre the result in the model so the view can display the available rooms
             model.AvailableRooms = availableRooms.ToList();
             return View(model);
         }
@@ -91,7 +100,6 @@ public class HomeController : Controller
 
             return StatusCode(500, "Available rooms could not be retrieved. Please try again later.");
         }
-        ;
     }
 
     // GET: /Home/Error
