@@ -8,8 +8,8 @@ using study_room_booking.DAL;
 
 namespace study_room_booking.Controllers;
 
-//Handles the logged-in user's personal page. Only autthorized users have access.
-[Authorize]
+//Handles the logged-in user's personal page. Only students have access.
+[Authorize(Roles = "Student")]
 public class MyPageController : Controller
 {
     private readonly IStudentRepository _studentRepository;

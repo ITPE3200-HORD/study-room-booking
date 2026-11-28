@@ -19,8 +19,31 @@ public class StudySessionRepository : IStudySessionRepository
         _db = db;
         _logger = logger;
     }
+    // Returns all study sessions for the admin table, ordered by booking start time.
+    // Includes the related booking, room, student owner, and participants.
+    // Returns null if the database call fails.
+    public async Task<IEnumerable<StudySession>?> GetAll()
+    {
+        try
+        {
+            return await _db.StudySessions
+                .AsNoTracking()
+                .Include(session => session.Booking)
+                    .ThenInclude(booking => booking.Room)
+                .Include(session => session.Booking)
+                    .ThenInclude(booking => booking.Student)
+                .Include(session => session.Participants)
+                .OrderBy(session => session.Booking.StartTime)
+                .ToListAsync();
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "[StudySessionRepository] GetAll() failed");
+            return null;
+        }
+    }
 
-    //Return study session tthat can currenttly be joined: open, nott yett sttartted and not full
+    //Return study session that can currenttly be joined: open, not yet started and not full
     //Optionally filtered by a search text (title or subject) and by date
     //returns null if the database call failed
     public async Task<IEnumerable<StudySession>?> GetOpen(string? subject, DateTime? date)
@@ -33,7 +56,7 @@ public class StudySessionRepository : IStudySessionRepository
                 .Include(session => session.Booking).ThenInclude(booking => booking.Student)
                 .Include(session => session.Participants)
                     .ThenInclude(participant => participant.Student)
-                .Where(session => session.IsOpen && 
+                .Where(session => session.IsOpen &&
                 session.Booking.StartTime >= DateTime.Now &&
                 session.Participants.Count < session.MaxParticipants);
 
@@ -46,7 +69,7 @@ public class StudySessionRepository : IStudySessionRepository
                     (session.Subject != null && session.Subject.ToLower().Contains(search)));
             }
 
-            //optional filtter: only sessions that sttart in the given day
+            //optional filter: only sessions that sttart in the given day
             if (date.HasValue)
             {
                 var day = date.Value.Date;
@@ -62,7 +85,7 @@ public class StudySessionRepository : IStudySessionRepository
             return null;
         }
     }
-    //Rreturns the sessions the given sttudent participates in, soonest first or null if the database call failed
+    //Returns the sessions the given student participates in, soonest first or null if the database call failed
     public async Task<IEnumerable<StudySession>?> GetForStudent(int studentId)
     {
         try

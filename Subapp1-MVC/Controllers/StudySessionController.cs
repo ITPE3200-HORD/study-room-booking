@@ -7,8 +7,8 @@ using study_room_booking.ViewModels;
 
 namespace study_room_booking.Controllers;
 
-//Handles editing, deleting, joining and leaving sttudy sessions. Only users with the Student role have access.
-[Authorize(Roles = "Student")]
+//Handles editing, deleting, joining and leaving sttudy sessions.
+[Authorize]
 public class StudySessionController : Controller
 {
     private readonly IStudySessionRepository _studySessionRepository;
@@ -26,18 +26,35 @@ public class StudySessionController : Controller
         _logger = logger;
     }
 
+    // GET: /StudySession/Table
+    // Shows all study sessions for admins
+    [HttpGet]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Table()
+    {
+        var sessions = await _studySessionRepository.GetAll();
+
+        if (sessions == null)
+        {
+            _logger.LogError("[StudySessionController] Could not load sessions for the admin table.");
+            return StatusCode(500, "Could not load study sessions.");
+        }
+
+        return View(sessions);
+    }
+
     // GET: /StudySession/Update/5
     //Shows the update form pre-filled with the session's current values. Only the the owner can edit
     [HttpGet]
+    [Authorize(Roles = "Admin,Student")]
     public async Task<IActionResult> Update(int id)
     {
         var session = await _studySessionRepository.GetById(id);
 
         if (session == null)
             return NotFound();
-
-        //Only the student who owns the session may edit it
-        if (!IsOwner(session))
+        //Only the student who owns the session or admin may edit it
+        if (!User.IsInRole("Admin") && !IsOwner(session))
             return Forbid();
 
         var model = new StudySessionUpdateViewModel
@@ -55,6 +72,7 @@ public class StudySessionController : Controller
     // POST: /StudySession/Update/5
     //Validates and saved changes to a study session. Only the owner can update.
     [HttpPost]
+    [Authorize(Roles = "Admin,Student")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(
         int id,
@@ -67,7 +85,7 @@ public class StudySessionController : Controller
         if (session == null)
             return NotFound();
 
-        if (!IsOwner(session))
+        if (!User.IsInRole("Admin") && !IsOwner(session))
             return Forbid();
 
         //the limit cannot be lowered below the number of people who have already joined
@@ -110,12 +128,18 @@ public class StudySessionController : Controller
             return View(model);
         }
 
+        if (User.IsInRole("Admin"))
+        {
+            return RedirectToAction(nameof(Table));
+        }
+
         return RedirectToAction("MyPage", "MyPage");
     }
 
     // POST: /StudySession/Delete/5
     //Deletes a study session. Only the owner can delete it.
     [HttpPost]
+    [Authorize(Roles = "Admin,Student")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
@@ -124,7 +148,7 @@ public class StudySessionController : Controller
         if (session == null)
             return NotFound();
 
-        if (!IsOwner(session))
+        if (!User.IsInRole("Admin") && !IsOwner(session))
             return Forbid();
 
         if (!await _studySessionRepository.Delete(id))
@@ -134,6 +158,11 @@ public class StudySessionController : Controller
                 id);
 
             return StatusCode(500, "Could not delete the study session.");
+        }
+
+        if (User.IsInRole("Admin"))
+        {
+            return RedirectToAction(nameof(Table));
         }
 
         return RedirectToAction("MyPage", "MyPage");
@@ -151,6 +180,7 @@ public class StudySessionController : Controller
     // POST: /StudySession/Join/5
     //Adds the logged-in student as a participant if the session allows it.
     [HttpPost]
+    [Authorize(Roles = "Student")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Join(int id)
     {
@@ -209,6 +239,7 @@ public class StudySessionController : Controller
     // POST: /StudySession/Leave/5
     //Removed the logged-in sttudent from a session they have joined. The owner cannot leave.
     [HttpPost]
+    [Authorize(Roles = "Student")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Leave(int id)
     {

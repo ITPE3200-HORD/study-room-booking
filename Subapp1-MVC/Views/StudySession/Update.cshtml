@@ -1,14 +1,12 @@
 @model study_room_booking.ViewModels.StudySessionUpdateViewModel
 
-@{ 
-    ViewData["Title"] = "Edit study session"; 
+@{
+    ViewData["Title"] = "Edit study session";
 }
 
 <h1>Edit study session</h1>
 
-<form asp-action="Update"
-      asp-route-id="@Model.StudySessionId"
-      method="post">
+<form asp-action="Update" asp-route-id="@Model.StudySessionId" method="post">
 
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
@@ -26,7 +24,7 @@
 
     <div class="mb-3">
         <label asp-for="MaxParticipants" class="form-label">Maximum participants (including you)</label>
-        <input asp-for="MaxParticipants" type="number" min="2" max="50"  class="form-control"/>
+        <input asp-for="MaxParticipants" type="number" min="2" max="50" class="form-control" />
         <span asp-validation-for="MaxParticipants" class="text-danger"></span>
     </div>
 
@@ -36,7 +34,14 @@
     </div>
 
     <button type="submit" class="btn btn-primary">Save changes</button>
-    <a asp-controller="MyPage" asp-action="MyPage" class="btn btn-secondary">Cancel</a>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-controller="StudySession" asp-action="Table" class="btn btn-secondary">Cancel</a>
+    }
+    else
+    {
+        <a asp-controller="MyPage" asp-action="MyPage" class="btn btn-secondary">Cancel</a>
+    }
 </form>
 
 @section Scripts {
