@@ -7,7 +7,7 @@ using study_room_booking.ViewModels;
 
 namespace study_room_booking.Controllers;
 
-[Authorize(Roles = "Student")]
+[Authorize]
 public class StudySessionController : Controller
 {
     private readonly IStudySessionRepository _studySessionRepository;
@@ -24,8 +24,26 @@ public class StudySessionController : Controller
         _logger = logger;
     }
 
+    // GET: /StudySession/Table
+    // Shows all study sessions for admins
+    [HttpGet]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Table()
+    {
+        var sessions = await _studySessionRepository.GetAll();
+
+        if (sessions == null)
+        {
+            _logger.LogError("[StudySessionController] Could not load sessions for the admin table.");
+            return StatusCode(500, "Could not load study sessions.");
+        }
+
+        return View(sessions);
+    }
+
     // GET: /StudySession/Update/5
     [HttpGet]
+    [Authorize(Roles = "Admin,Student")]
     public async Task<IActionResult> Update(int id)
     {
         var session = await _studySessionRepository.GetById(id);
@@ -33,7 +51,7 @@ public class StudySessionController : Controller
         if (session == null)
             return NotFound();
 
-        if (!IsOwner(session))
+        if (!User.IsInRole("Admin") && !IsOwner(session))
             return Forbid();
 
         var model = new StudySessionUpdateViewModel
@@ -50,6 +68,7 @@ public class StudySessionController : Controller
 
     // POST: /StudySession/Update/5
     [HttpPost]
+    [Authorize(Roles = "Admin,Student")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(
         int id,
@@ -62,7 +81,7 @@ public class StudySessionController : Controller
         if (session == null)
             return NotFound();
 
-        if (!IsOwner(session))
+        if (!User.IsInRole("Admin") && !IsOwner(session))
             return Forbid();
 
         if (ModelState.IsValid &&
@@ -102,11 +121,17 @@ public class StudySessionController : Controller
             return View(model);
         }
 
+        if (User.IsInRole("Admin"))
+        {
+            return RedirectToAction(nameof(Table));
+        }
+
         return RedirectToAction("MyPage", "MyPage");
     }
 
     // POST: /StudySession/Delete/5
     [HttpPost]
+    [Authorize(Roles = "Admin,Student")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
@@ -115,7 +140,7 @@ public class StudySessionController : Controller
         if (session == null)
             return NotFound();
 
-        if (!IsOwner(session))
+        if (!User.IsInRole("Admin") && !IsOwner(session))
             return Forbid();
 
         if (!await _studySessionRepository.Delete(id))
@@ -125,6 +150,11 @@ public class StudySessionController : Controller
                 id);
 
             return StatusCode(500, "Could not delete the study session.");
+        }
+
+        if (User.IsInRole("Admin"))
+        {
+            return RedirectToAction(nameof(Table));
         }
 
         return RedirectToAction("MyPage", "MyPage");
@@ -140,6 +170,7 @@ public class StudySessionController : Controller
 
     // POST: /StudySession/Join/5
     [HttpPost]
+    [Authorize(Roles = "Student")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Join(int id)
     {
@@ -194,6 +225,7 @@ public class StudySessionController : Controller
 
     // POST: /StudySession/Leave/5
     [HttpPost]
+    [Authorize(Roles = "Student")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Leave(int id)
     {

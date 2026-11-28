@@ -19,6 +19,27 @@ public class StudySessionRepository : IStudySessionRepository
         _logger = logger;
     }
 
+    public async Task<IEnumerable<StudySession>?> GetAll()
+    {
+        try
+        {
+            return await _db.StudySessions
+                .AsNoTracking()
+                .Include(session => session.Booking)
+                    .ThenInclude(booking => booking.Room)
+                .Include(session => session.Booking)
+                    .ThenInclude(booking => booking.Student)
+                .Include(session => session.Participants)
+                .OrderBy(session => session.Booking.StartTime)
+                .ToListAsync();
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "[StudySessionRepository] GetAll() failed");
+            return null;
+        }
+    }
+
     public async Task<IEnumerable<StudySession>?> GetOpen(string? subject, DateTime? date)
     {
         try
@@ -28,7 +49,7 @@ public class StudySessionRepository : IStudySessionRepository
                 .Include(session => session.Booking).ThenInclude(booking => booking.Student)
                 .Include(session => session.Participants)
                     .ThenInclude(participant => participant.Student)
-                .Where(session => session.IsOpen && 
+                .Where(session => session.IsOpen &&
                 session.Booking.StartTime >= DateTime.Now &&
                 session.Participants.Count < session.MaxParticipants);
 

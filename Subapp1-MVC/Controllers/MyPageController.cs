@@ -8,7 +8,7 @@ using study_room_booking.DAL;
 
 namespace study_room_booking.Controllers;
 
-[Authorize]
+[Authorize(Roles = "Student")]
 public class MyPageController : Controller
 {
     private readonly IStudentRepository _studentRepository;

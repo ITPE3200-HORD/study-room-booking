@@ -8,6 +8,7 @@ namespace study_room_booking.DAL;
 
 public interface IStudySessionRepository
 {
+    Task<IEnumerable<StudySession>?> GetAll();
     Task<IEnumerable<StudySession>?> GetOpen(string? subject, DateTime? date);  // search + filter
     Task<IEnumerable<StudySession>?> GetForStudent(int studentId); // sessions the student has joined
     Task<StudySession?> GetById(int id); // Includes Booking (Room and Student) and Participants
