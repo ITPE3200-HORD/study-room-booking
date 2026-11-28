@@ -17,26 +17,26 @@ public static class DbSeeder
         var userManager = serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
         var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var db = serviceProvider.GetRequiredService<RoomDbContext>();
-        
+
         const string studentRole = "Student";
 
         var studentEmail = configuration["StudentUser:Email"];
-        var studentPassword = configuration ["StudentUser:Password"];
+        var studentPassword = configuration["StudentUser:Password"];
 
-    //Checks if the student exists - if not, create it
-    if(string.IsNullOrWhiteSpace(studentEmail)|| string.IsNullOrWhiteSpace(studentPassword))
-    {
-        return;
-    }
+        //Checks if the student exists - if not, create it
+        if (string.IsNullOrWhiteSpace(studentEmail) || string.IsNullOrWhiteSpace(studentPassword))
+        {
+            return;
+        }
 
-    //the role must exist befire a user can be added to it.
-    if (!await roleManager.RoleExistsAsync(studentRole))
-    await roleManager.CreateAsync(new IdentityRole(studentRole));
+        //the role must exist befire a user can be added to it.
+        if (!await roleManager.RoleExistsAsync(studentRole))
+            await roleManager.CreateAsync(new IdentityRole(studentRole));
 
-    var user = await userManager.FindByEmailAsync(studentEmail);
+        var user = await userManager.FindByEmailAsync(studentEmail);
 
-    //create the user if it does not already exist.
-    if (user == null)
+        //create the user if it does not already exist.
+        if (user == null)
         {
             user = new IdentityUser
             {
@@ -57,6 +57,21 @@ public static class DbSeeder
             if (!result.Succeeded)
                 throw new InvalidOperationException("Could not assign Student role.");
         }
+
+        //Check if the student profile exists - if not, create it
+        var studentProfileExists = await db.Students
+            .AnyAsync(student => student.IdentityUserId == user.Id);
+
+        if (!studentProfileExists)
+        {
+            db.Students.Add(new Student
+            {
+                IdentityUserId = user.Id,
+                FullName = configuration["StudentUser:FullName"] ?? studentEmail
+            });
+
+            await db.SaveChangesAsync();
+        }
     }
 
     //creates an admin user with the admin role.
@@ -67,11 +82,11 @@ public static class DbSeeder
         var db = serviceProvider.GetRequiredService<RoomDbContext>();
 
         const string adminRole = "Admin";
-        
+
         var adminEmail = configuration["AdminUser:Email"];
         var adminPassword = configuration["AdminUser:Password"];
 
-       
+
         // Check if the Admin role exists, if not, create it
         if (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrWhiteSpace(adminPassword))
         {
@@ -109,10 +124,10 @@ public static class DbSeeder
             var result = await userManager.AddToRoleAsync(admin, adminRole);
 
             if (!result.Succeeded)
-            throw new InvalidOperationException("Could not assign Admin role.");
+                throw new InvalidOperationException("Could not assign Admin role.");
         }
     }
-    
+
     //Adds a few rooms if the rooms table is empty
     public static async Task SeedRoomsAsync(RoomDbContext db)
     {
