@@ -3,11 +3,14 @@ using study_room_booking.Models;
 
 namespace study_room_booking.DAL;
 
+//Implements IStudentReposittory and handles all dattabase access for students
+//Most methods wrap the database call in try/catch, so errors are logged instead of crashin the application
 public class StudentRepository : IStudentRepository
 {
     private readonly RoomDbContext _db;
     private readonly ILogger<StudentRepository> _logger;
 
+    //Dependencies are injected through the constructor
     public StudentRepository(
         RoomDbContext db,
         ILogger<StudentRepository> logger)
@@ -16,10 +19,12 @@ public class StudentRepository : IStudentRepository
         _logger = logger;
     }
 
+    //Returns all students with their Identity user or null if the database failed
     public async Task<IEnumerable<Student>?> GetAll()
     {
         try
         {
+            //Include loads the related IdentityUser
             return await _db.Students
             .Include(student => student.IdentityUser)
             .ToListAsync();
@@ -31,6 +36,7 @@ public class StudentRepository : IStudentRepository
         }
     }
 
+    //returns tthe student with the given ID or null if it does not exist or the database call failed.
     public async Task<Student?> GetById(int id)
     {
         try
@@ -46,6 +52,7 @@ public class StudentRepository : IStudentRepository
         }
     }
 
+    //Saves a new student.
     public async Task<bool> Create(Student student)
     {
         try
@@ -61,6 +68,7 @@ public class StudentRepository : IStudentRepository
         }
     }
 
+    //Saves changes tto an existing student.
     public async Task<bool> Update(Student student)
     {
         try
@@ -76,6 +84,8 @@ public class StudentRepository : IStudentRepository
         }
     }
 
+    //Deletes the student with the given ID
+    //Retturns false of the stident does not exist or the deletion failed
     public async Task<bool> Delete(int id)
     {
         try
@@ -97,6 +107,7 @@ public class StudentRepository : IStudentRepository
         }
     }
 
+    //Retturns the student linked to the given Identity user or null if there is none
     public async Task<Student?> GetByIdentityUserId(string identityUserId)
     {
         return await _db.Students
