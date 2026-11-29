@@ -136,8 +136,7 @@ public class RoomController : Controller
         {
             // Log an error if the repository failed to delete the room (not found or database error)
             _logger.LogError("[RoomController] Failed to delete room in repository, RoomId: {RoomId}", id);
-            return BadRequest("Room deletion failed");
-        }
+            return StatusCode(StatusCodes.Status500InternalServerError, "Room deletion failed.");        }
 
         // Log that the room was successfully deleted
         _logger.LogInformation("[RoomController] Room deleted, RoomId: {RoomId}", id);

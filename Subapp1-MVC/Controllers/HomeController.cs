@@ -35,7 +35,7 @@ public class HomeController : Controller
             if (rooms == null || openStudySession == null)
             {
                 _logger.LogError("Could not load data for the homepage.");
-                return StatusCode(500, "Data could nott be rettrrieved.");
+                return StatusCode(500, "Data could not be retrieved.");
             }
 
             //build the view model that he home page needs
@@ -50,7 +50,7 @@ public class HomeController : Controller
         catch (Exception e)
         {
             _logger.LogError(e, "Failed to load the home page.");
-            return StatusCode(500, "An unexpected error occured");
+            return StatusCode(500, "An unexpected error occurred");
         }
     }
 
@@ -87,7 +87,7 @@ public class HomeController : Controller
             {
                 _logger.LogError("Could not find available rooms for {StartTime} - {EndTime}.", startTime, endTime);
 
-                return StatusCode(500, "Available rooms could not be retrieved. Please ttry again later.");
+                return StatusCode(500, "Available rooms could not be retrieved. Please try again later.");
             }
         
             // storre the result in the model so the view can display the available rooms

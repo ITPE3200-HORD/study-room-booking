@@ -42,7 +42,7 @@ public class MyPageController : Controller
         {
             var student = await _studentRepository.GetByIdentityUserId(userId);
 
-            //Bookings are linked to the identity user, not the studentt profile.
+            //Bookings are linked to the identity user, not the student profile.
             var bookings = await _bookingRepository.GetByUserId(userId);
 
             if (bookings == null)
@@ -77,7 +77,7 @@ public class MyPageController : Controller
         catch (Exception e)
         {
             _logger.LogError(e, "Failed to load MyPage for user {userId}.", userId);
-            return StatusCode(500, "Internal serverr error");
+            return StatusCode(500, "Internal server error");
         }
     }
 }

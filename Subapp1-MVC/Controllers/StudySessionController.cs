@@ -7,7 +7,7 @@ using study_room_booking.ViewModels;
 
 namespace study_room_booking.Controllers;
 
-//Handles editing, deleting, joining and leaving sttudy sessions.
+//Handles editing, deleting, joining and leaving study sessions.
 [Authorize]
 public class StudySessionController : Controller
 {
@@ -110,7 +110,7 @@ public class StudySessionController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        //Apply changes. Emptty subjects are stored as null.
+        //Apply changes. Empty subjects are stored as null.
         session.Title = model.Title.Trim();
         session.Subject = string.IsNullOrWhiteSpace(model.Subject)
             ? null
@@ -168,7 +168,7 @@ public class StudySessionController : Controller
         return RedirectToAction("MyPage", "MyPage");
     }
 
-    //checks wether the logged-in user is thee student who made tthe booking 
+    //checks whether the logged-in user is the student who made the booking 
     private bool IsOwner(StudySession session)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -237,7 +237,7 @@ public class StudySessionController : Controller
     }
 
     // POST: /StudySession/Leave/5
-    //Removed the logged-in sttudent from a session they have joined. The owner cannot leave.
+    //Removed the logged-in student from a session they have joined. The owner cannot leave.
     [HttpPost]
     [Authorize(Roles = "Student")]
     [ValidateAntiForgeryToken]
@@ -254,7 +254,7 @@ public class StudySessionController : Controller
             ? null
             : await _studentRepository.GetByIdentityUserId(userId);
 
-        //User mutt be a participant to leave
+        //User must be a participant to leave
         if (student == null ||
             !session.Participants.Any(p => p.StudentId == student.StudentId))
         {

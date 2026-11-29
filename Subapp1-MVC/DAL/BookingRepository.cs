@@ -25,7 +25,7 @@ public class BookingRepository : IBookingRepository
         try
         {
             // Include loads the related Room, so the room name can be shown in the table
-            return await _db.Bookings.Include(b => b.Room).ToListAsync();
+            return await _db.Bookings.Include(b => b.Room).Include(b => b.Student).ToListAsync();
         }
         catch (Exception e)
         {
@@ -68,7 +68,7 @@ public class BookingRepository : IBookingRepository
         }
     }
 
-    //Saves changes to an existting booking. Returns true on success, false if saving failed
+    //Saves changes to an existing booking. Returns true on success, false if saving failed
     public async Task<bool> Update(Booking booking)
     {
         try
@@ -84,7 +84,7 @@ public class BookingRepository : IBookingRepository
         }
     }
 
-    //Deletes tthe booking with the given ID.
+    //Deletes the booking with the given ID.
     public async Task<bool> Delete(int id)
     {
         try
@@ -146,12 +146,12 @@ public class BookingRepository : IBookingRepository
         }
     }
 
-    //Returns all booking tthat belong to the given Identity user or null if the database call failed.
+    //Returns all booking that belong to the given Identity user or null if the database call failed.
     public async Task<IEnumerable<Booking>?> GetByUserId(string userId)
     {
         try
         {
-            //Bookings are linked to the student, and the studen is linked to the Identitty user, so we filtter through Student.IdentityUserId
+            //Bookings are linked to the student, and the studen is linked to the Identity user, so we filter through Student.IdentityUserId
             return await _db.Bookings
                 .Include(b => b.Room)
                 .Include(b => b.Student)

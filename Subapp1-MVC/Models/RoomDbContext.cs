@@ -19,7 +19,7 @@ public class RoomDbContext : IdentityDbContext
     public DbSet<StudySession> StudySessions { get; set; } = null!;
     public DbSet<SessionParticipant> SessionParticipants { get; set; } = null!;
 
-    //Configures the realtionships tthat EF Core cannott work out by converrtion alone
+    //Configures the relationships that EF Core cannot work out by convertion alone
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {   

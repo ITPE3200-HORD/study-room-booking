@@ -12,9 +12,13 @@
                     <header class="mb-4">
                         <h1 id="delete-student-title" class="h2">Delete student</h1>
                         <p class="mb-0">
-                            Are you sure you want to delete @Model.FullName and their login account? 
+                            Are you sure you want to delete @Model.FullName and their login account?
                             This action cannot be undone.
                         </p>
+                        <div class="alert alert-warning">
+                            Deleting this student also deletes all bookings and study sessions associated. This cannot be
+                            undone.
+                        </div>
                     </header>
 
                     <dl class="row mb-4">
@@ -31,9 +35,7 @@
                         <dd class="col-sm-8">@(Model.IdentityUser?.UserName ?? "—")</dd>
                     </dl>
 
-                    <form asp-action="DeleteConfirmed" 
-                        asp-route-id="@Model.StudentId" 
-                        method="post">
+                    <form asp-action="DeleteConfirmed" asp-route-id="@Model.StudentId" method="post">
                         <div class="d-flex flex-wrap gap-2">
                             <button type="submit" class="btn btn-danger crud-btn">Delete student</button>
                             <a asp-action="Table" class="btn btn-outline-secondary crud-btn">Cancel</a>
