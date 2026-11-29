@@ -8,7 +8,7 @@ The two must run at the same time.
 
 ## Features
 - **Guests:** see rooms and open study sessions.
-- **Students:** search for available rooms, book a room and optionally open it as a study session, join sessions and leave sessions, and edit and delete their own bookings and sessions on My Page. 
+- **Students:** search for available rooms, book a room and optionally open it as a study session, join and leave sessions, and edit and delete their own bookings and sessions on My Page. 
 - **Admins:** manage rooms, students, active bookings and study sessions. 
 
 ## Tech stack
