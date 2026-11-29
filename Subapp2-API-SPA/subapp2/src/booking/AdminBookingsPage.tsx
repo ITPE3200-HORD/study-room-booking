@@ -76,6 +76,7 @@ export default function AdminBookingsPage() {
                 <p>There are no active bookings.</p>
             ) : (
                 <Table striped hover responsive>
+                <caption className="visually-hidden">List of active bookings</caption>
                     <thead>
                         <tr>
                             <th>Room</th>

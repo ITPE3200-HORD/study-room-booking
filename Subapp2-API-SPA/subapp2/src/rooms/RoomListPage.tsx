@@ -93,7 +93,8 @@ export default function RoomListPage() {
                 </div>
             ) : (
                 <div className="content-card table-scroll">
-                    <Table hover>
+                    <Table hover responsive>
+                        <caption className="visually-hidden">List of rooms</caption>
                         <thead>
                             <tr>
                                 <th scope="col">Room</th>
