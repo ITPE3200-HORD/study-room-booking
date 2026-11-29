@@ -10,3 +10,6 @@ RoomDatabase.db
 node_modules/
 build/
 dist/
+
+.DS_Store
+*.tsbuildinfo

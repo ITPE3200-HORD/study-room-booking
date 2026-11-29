@@ -262,7 +262,7 @@ public class StudySessionController : Controller
             return RedirectToAction("MyPage", "MyPage");
         }
 
-        //if owner wantt tto leave the session, session must be deleted
+        //if owner want to leave the session, session must be deleted
         if (IsOwner(session))
         {
             TempData["ErrorMessage"] = "You own this session. Delete it instead of leaving.";

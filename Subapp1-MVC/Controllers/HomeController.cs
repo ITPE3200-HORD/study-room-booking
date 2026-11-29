@@ -34,7 +34,7 @@ public class HomeController : Controller
             //Null means a repository failed to retrieve data 
             if (rooms == null || openStudySession == null)
             {
-                _logger.LogError("Could nott load data for the homepage.");
+                _logger.LogError("Could not load data for the homepage.");
                 return StatusCode(500, "Data could nott be rettrrieved.");
             }
 
@@ -49,7 +49,7 @@ public class HomeController : Controller
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Failed to load tthe home page.");
+            _logger.LogError(e, "Failed to load the home page.");
             return StatusCode(500, "An unexpected error occured");
         }
     }

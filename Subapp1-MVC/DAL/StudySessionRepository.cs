@@ -180,21 +180,6 @@ public class StudySessionRepository : IStudySessionRepository
         }
     }
 
-    //Checks if a study session already exist for the given booking
-    // A booking can only have one study session (one-to-one)
-    public async Task<bool> ExistsForBooking(int bookingId)
-    {
-        try
-        {
-            return await _db.StudySessions.AnyAsync(session => session.BookingId == bookingId);
-        }
-        catch (Exception e)
-        {
-            _logger.LogError(e, "[StudySessionRepository] ExistsForBooking() failed for BookingId {BookingId}", bookingId);
-            return true; // treat errors as "exists" so we never create duplicates
-        }
-    }
-
     //Adds a studentt as a participant in a session
     public async Task<bool> AddParticipant(SessionParticipant participant)
     {
