@@ -20,16 +20,15 @@ public class RoomController : ControllerBase
         _logger = logger;
     }
 
-    // GET: /api/Room/Table
+    // GET: /api/Room
     [HttpGet]
-    [HttpGet("Table")]
     public async Task<IActionResult> GetAll()
     {
         var rooms = await _roomRepository.GetAll();
         if (rooms == null)
         {
             _logger.LogError("[RoomController] Failed to retrieve rooms from repository");
-            return StatusCode(StatusCodes.Status500InternalServerError, "Internal server error");
+            return Problem("Rooms could not be retrieved.", statusCode: StatusCodes.Status500InternalServerError);
         }
 
         return Ok(rooms.Select(ToDto));
@@ -43,7 +42,7 @@ public class RoomController : ControllerBase
         if (room == null)
         {
             _logger.LogWarning("[RoomController] Room not found, RoomId: {RoomId}", id);
-            return NotFound();
+            return NotFound("Room not found.");
         }
 
         return Ok(ToDto(room));
@@ -51,7 +50,6 @@ public class RoomController : ControllerBase
 
     // POST: /api/Room
     [HttpPost]
-    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create([FromBody] RoomDto roomDto)
     {
         var room = FromDto(roomDto);
@@ -68,7 +66,6 @@ public class RoomController : ControllerBase
 
     // PUT: /api/Room/{id}
     [HttpPut("{id:int}")]
-    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(int id, [FromBody] RoomDto roomDto)
     {
         if (id != roomDto.RoomId)
@@ -80,7 +77,7 @@ public class RoomController : ControllerBase
         if (existingRoom == null)
         {
             _logger.LogWarning("[RoomController] Room not found for update, RoomId: {RoomId}", id);
-            return NotFound();
+            return NotFound("Room not found.");
         }
 
         // Update the existing room instead of creating a new object,
@@ -104,14 +101,21 @@ public class RoomController : ControllerBase
 
     // DELETE: /api/Room/{id}
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
-        var deleted = await _roomRepository.Delete(id);
-        if (!deleted)
+        // Checks that a room exists, so a failed deletion is not reported "not found"
+        var room = await _roomRepository.GetRoomById(id);
+        if (room == null)
         {
-            _logger.LogWarning("[RoomController] Failed to delete room, RoomId: {RoomId}", id);
-            return NotFound();
+            _logger.LogWarning("[RoomController] Room not found for delete, RoomId: {RoomId}", id);
+        return NotFound("Room not found.");
+        }
+
+        // The room exists, so false means the database operation failed
+        if (!await _roomRepository.Delete(id))
+        {
+            _logger.LogError("[RoomController] Failed to delete room, RoomId: {RoomId}", id);
+            return Problem("Could not delete the room.", statusCode: StatusCodes.Status500InternalServerError);
         }
 
         _logger.LogInformation("[RoomController] Room deleted, RoomId: {RoomId}", id);
