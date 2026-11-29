@@ -4,12 +4,12 @@ import { handleResponse, safeFetch } from '../shared/handleResponse'
 const API_URL = import.meta.env.VITE_API_URL
 
 export async function fetchRooms(): Promise<Room[]> {
-    const response = await safeFetch(`${API_URL}/api/RoomAPI`, { credentials: 'include' })
+    const response = await safeFetch(`${API_URL}/api/Room`, { credentials: 'include' })
     return handleResponse<Room[]>(response, 'Could not load rooms.')
 }
 
 export async function createRoom(room: RoomForm): Promise<void> {
-    const response = await safeFetch(`${API_URL}/api/RoomAPI`, {
+    const response = await safeFetch(`${API_URL}/api/Room`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -19,7 +19,7 @@ export async function createRoom(room: RoomForm): Promise<void> {
 }
 
 export async function updateRoom(room: Room): Promise<void> {
-    const response = await safeFetch(`${API_URL}/api/RoomAPI/${room.roomId}`, {
+    const response = await safeFetch(`${API_URL}/api/Room/${room.roomId}`, {
         method: 'PUT',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -29,7 +29,7 @@ export async function updateRoom(room: Room): Promise<void> {
 }
 
 export async function deleteRoom(roomId: number): Promise<void> {
-    const response = await safeFetch(`${API_URL}/api/RoomAPI/${roomId}`, {
+    const response = await safeFetch(`${API_URL}/api/Room/${roomId}`, {
         method: 'DELETE',
         credentials: 'include',
     })
