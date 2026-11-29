@@ -59,7 +59,8 @@ export default function StudentsListPage() {
                 </div>
             ) : (
                 <div className="content-card table-scroll">
-                    <Table hover>
+                    <Table hover responsive>
+                        <caption className="visually-hidden">List of students</caption>
                         <thead>
                             <tr>
                                 <th scope="col">Student ID</th>

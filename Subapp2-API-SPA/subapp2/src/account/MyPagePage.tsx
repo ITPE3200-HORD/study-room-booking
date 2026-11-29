@@ -194,7 +194,8 @@ function MyPagePage() {
                     <p>You have no bookings. <Link to="/booking">Book a room</Link></p>
                 ) : (
                     <div className="content-card table-scroll">
-                        <Table hover>
+                        <Table hover responsive>
+                        <caption className="visually-hidden">Your bookings</caption>
                             <thead>
                                 <tr>
                                     <th>Room</th>
@@ -268,7 +269,8 @@ function MyPagePage() {
                     <p>You have no study sessions.</p>
                 ) : (
                     <div className="content-card table-scroll">
-                        <Table hover>
+                        <Table hover responsive>
+                        <caption className="visually-hidden">Your study sessions</caption>
                             <thead>
                                 <tr>
                                     <th>Session</th>
