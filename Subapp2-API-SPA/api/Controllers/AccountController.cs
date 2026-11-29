@@ -78,6 +78,22 @@ public class AccountController : ControllerBase
                     statusCode: StatusCodes.Status500InternalServerError);
             }
 
+             // Add the user to the "Student" role, like in Sub-App 1
+            var roleResult = await _userManager.AddToRoleAsync(user, "Student");
+
+            if (!roleResult.Succeeded)
+            {
+                _logger.LogError("[AccountController] Failed to add user {UserId} to the Student role", user.Id);
+
+                // Roll back the profile and account, so no user is left without a role
+                await _studentRepository.Delete(student.StudentId);
+                await _userManager.DeleteAsync(user);
+
+                return Problem(
+                    "Could not complete the registration process.",
+                    statusCode: StatusCodes.Status500InternalServerError);
+            }
+
             await _signInManager.SignInAsync(user, isPersistent: false);
 
             return Ok(new AuthResponseDto
