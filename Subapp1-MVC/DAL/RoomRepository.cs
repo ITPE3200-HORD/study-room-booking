@@ -52,7 +52,7 @@ public class RoomRepository : IRoomRepository
         }
     }
 
-    //returns rooms tthat are free in the given time period and fit the group size
+    //returns rooms that are free in the given time period and fit the group size
     //roomType is optional
     public async Task <IEnumerable<Room>?> GetAvailableRooms(DateTime startTime, DateTime endTime, int groupSize, string? roomType)
     {
