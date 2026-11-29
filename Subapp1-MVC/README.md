@@ -4,7 +4,7 @@ Study room booking built as a server-rendered MVC application. Controllers handl
 
 ## Features
 - **Guests:** see rooms and open study sessions on the home page.
-- **Students:** search for available rooms, book a room and optinally open it as a study session, join and leave sessions, and see, edit and delete their own bookings and sessions on My Page. 
+- **Students:** search for available rooms, book a room and optionally open it as a study session, join and leave sessions, and see, edit and delete their own bookings and sessions on My Page. 
 - **Admins:** manage rooms, students, bookings and study sessions. 
 
 ## Tech stack
@@ -61,6 +61,7 @@ dotnet test
 
 ## Reset the database
 Stop the app, delete the database file, and start the app again. It is recreated with the seed data. 
+
 macOS/Linux:
 ```bash
 rm RoomDatabase.db
@@ -70,14 +71,12 @@ dotnet run
 ```
 
 Windows (PowerShell):
-```bash
+```powershell
 del RoomDatabase.db
 ```
-```bash
+```powershell
 dotnet run
 ```
-
-
 
 ## Add a migration (only when you change the models)
 ```bash

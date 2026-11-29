@@ -13,6 +13,7 @@ The two must run at the same time.
 
 ## Tech stack
 **API:** ASP.NET Core Web API (.NET 10) - Entity Framework Core - SQLite - ASP.NET Core Identity (cookie authentication) - Serilog - Scalar (API docs)
+
 **Frontend:** React - TypeScript - Vite - React Router - TanStack React Query - React Bootstrap
 
 ## Project structure
@@ -89,6 +90,7 @@ Run from `Subapp2-API-SPA/subapp2`:
 
 ## Reset the database
 Stop the API, delete the database file in `api/`, and start the API again. It is recreated with the seed data.
+
 macOS/Linux:
 ```bash
 rm RoomDatabase.db
@@ -98,10 +100,10 @@ dotnet run
 ```
 
 Windows (PowerShell):
-```bash
+```powershell
 del RoomDatabase.db
 ```
-```bash
+```powershell
 dotnet run
 ```
 
