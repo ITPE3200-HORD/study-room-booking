@@ -201,8 +201,7 @@ public class StudySessionController : ControllerBase
             return NotFound("Study session not found.");
         }
 
-        var currentStudentId = await
-        GetCurrentStudentId();
+        var currentStudentId = await GetCurrentStudentId();
 
         if (!CanManage(session, currentStudentId))
         {

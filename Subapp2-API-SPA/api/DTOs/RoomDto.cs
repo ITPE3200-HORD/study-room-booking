@@ -6,7 +6,7 @@ namespace study_room_booking.DTOs
     {
         public int RoomId { get; set; }
 
-        // Location is requied, and it must be 2-5 characters (letters, numbers, spaces and . , / -)
+        // Location is required, and it must be 2-5 characters (letters, numbers, spaces and . , / -)
         [Required(ErrorMessage = "Location is required")]
         [RegularExpression(@"^[A-ZÆØÅ0-9]{2,5}$",
             ErrorMessage = "Location must be 2-5 characters (Capital letters and numbers)")]

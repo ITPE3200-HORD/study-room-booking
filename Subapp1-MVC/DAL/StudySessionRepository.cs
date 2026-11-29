@@ -43,14 +43,14 @@ public class StudySessionRepository : IStudySessionRepository
         }
     }
 
-    //Return study session that can currenttly be joined: open, not yet started and not full
+    //Return study session that can currently be joined: open, not yet started and not full
     //Optionally filtered by a search text (title or subject) and by date
     //returns null if the database call failed
     public async Task<IEnumerable<StudySession>?> GetOpen(string? subject, DateTime? date)
     {
         try
         {
-            //include loads the realtted data the view needs
+            //include loads the related data the view needs
             var query = _db.StudySessions
                 .Include(session => session.Booking).ThenInclude(booking => booking.Room)
                 .Include(session => session.Booking).ThenInclude(booking => booking.Student)
@@ -69,7 +69,7 @@ public class StudySessionRepository : IStudySessionRepository
                     (session.Subject != null && session.Subject.ToLower().Contains(search)));
             }
 
-            //optional filter: only sessions that sttart in the given day
+            //optional filter: only sessions that start in the given day
             if (date.HasValue)
             {
                 var day = date.Value.Date;
@@ -140,7 +140,7 @@ public class StudySessionRepository : IStudySessionRepository
         }
     }
 
-    //Saves changes to an existing study session. Retturns true on success, false if saving failed
+    //Saves changes to an existing study session. Returns true on success, false if saving failed
     public async Task<bool> Update(StudySession studySession)
     {
         try
@@ -180,7 +180,7 @@ public class StudySessionRepository : IStudySessionRepository
         }
     }
 
-    //Adds a studentt as a participant in a session
+    //Adds a student as a participant in a session
     public async Task<bool> AddParticipant(SessionParticipant participant)
     {
         try

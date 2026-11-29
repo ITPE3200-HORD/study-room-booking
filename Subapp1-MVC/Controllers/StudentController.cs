@@ -30,7 +30,7 @@ public class StudentController : Controller
 
 
     //Get: /Student/Create
-    //Shows an emptty form for creating a new student
+    //Shows an empty form for creating a new student
     [HttpGet]
     public IActionResult Create()
     {
@@ -38,8 +38,8 @@ public class StudentController : Controller
     }
 
     //POST: /Student/Create
-    //Creates an Identity user, assigns the Student role and saved tthe student profile.
-    //Each step thatt fails rolls back tthe Identitty userr so no orphaned accounts remain.
+    //Creates an Identity user, assigns the Student role and saved the student profile.
+    //Each step that fails rolls back the Identity user so no orphaned accounts remain.
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create (StudentCreateViewModel model)
@@ -54,7 +54,7 @@ public class StudentController : Controller
             Email = model.Email.Trim()
         };
 
-        //Step 1: create tthe Identity user. Also validates the password againstt the Identity rules.
+        //Step 1: create the Identity user. Also validates the password against the Identity rules.
         var createUserResult = await _userManager.CreateAsync(user, model.Password);
 
         if (!createUserResult.Succeeded)
@@ -81,7 +81,7 @@ public class StudentController : Controller
                 return View(model);
         }
 
-        //Step 3: creatte the sttudent profilee and link it to the Identity user
+        //Step 3: create the student profile and link it to the Identity user
         var student = new Student
         {
             FullName= model.FullName.Trim(),
@@ -90,7 +90,7 @@ public class StudentController : Controller
 
         if (!await _studentRepository.Create(student))
         {
-            //Remove tthe userr so we do not leave an accountt without a profile
+            //Remove the user so we do not leave an account without a profile
             await _userManager.DeleteAsync(user);
 
             ModelState.AddModelError(
@@ -104,7 +104,7 @@ public class StudentController : Controller
     }
 
     // GET: /Student/Table
-    //Shows a ttable of all students
+    //Shows a table of all students
     public async Task<IActionResult> Table()
     {
         var students = await _studentRepository.GetAll();
@@ -202,7 +202,7 @@ public class StudentController : Controller
     }
 
     // GET: /Student/Delete/{id}
-    //Shows a confirmation page before tthe student is deleted.
+    //Shows a confirmation page before the student is deleted.
     [HttpGet]
     public async Task<IActionResult> Delete(int id)
     {
@@ -233,10 +233,10 @@ public class StudentController : Controller
         if (!await _studentRepository.Delete(id))
         {
             _logger.LogError("[StudentController] Failed to delete student with ID {Id} from repository", id);
-            return BadRequest("Failed to delete student.");
+            return StatusCode(StatusCodes.Status500InternalServerError, "Failed to delete student.");
         }
 
-        //Delete the linked Identitty account
+        //Delete the linked Identity account
         var user = await _userManager.FindByIdAsync(student.IdentityUserId);
         if (user != null)
         {
@@ -244,7 +244,7 @@ public class StudentController : Controller
             if (!identityResult.Succeeded)
             {
                 _logger.LogError("[StudentController] Failed to delete identity user with ID {Id} for student deletion", student.IdentityUserId);
-                return BadRequest("Failed to delete associated user account.");
+                return StatusCode(StatusCodes.Status500InternalServerError, "Failed to delete associated user account.");
             }
         }
         else

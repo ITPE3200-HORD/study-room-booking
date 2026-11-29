@@ -47,7 +47,7 @@ public class RoomRepository : IRoomRepository
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Failed tto get ordered rooms");
+            _logger.LogError(e, "Failed to get ordered rooms");
             return null;
         }
     }
@@ -65,10 +65,10 @@ public class RoomRepository : IRoomRepository
              room.Status == Room.Availability.Available && 
              //room must be big enough for the group
              room.Capacity >= groupSize && 
-             //filtter on room ttype if one was chosen.
+             //filter on room type if one was chosen.
              (string.IsNullOrEmpty(roomType) || 
              room.RoomType == roomType) && 
-             //Exclude rooms thatt have a booking overlapping the requestted period
+             //Exclude rooms that have a booking overlapping the requested period
              !_db.Bookings.Any(booking => 
                 booking.RoomId == room.RoomId && 
                 booking.StartTime < endTime &&
@@ -85,7 +85,7 @@ public class RoomRepository : IRoomRepository
         }
     }
 
-    //Return tthe room with the given ID.
+    //Return the room with the given ID.
     public async Task<Room?> GetRoomById(int id)
     {
         try
@@ -115,7 +115,7 @@ public class RoomRepository : IRoomRepository
         }
     }
 
-    //Saves changes tto an existing room.
+    //Saves changes to an existing room.
     public async Task<bool> Update(Room room)
     {
         try

@@ -401,7 +401,7 @@ public class BookingController : Controller
                 "[BookingController] Booking deletion failed for BookingId {BookingId}",
                 id);
 
-            return BadRequest("Booking deletion failed");
+            return StatusCode(StatusCodes.Status500InternalServerError, "Room deletion failed.");
         }
 
         _logger.LogInformation(

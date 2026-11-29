@@ -70,7 +70,7 @@ public class BookingController : ControllerBase
         return Ok(booking.ToDto());
     }
 
-    //Helping metthod
+    //Helping method
     private ObjectResult ForbiddenProblem(string detail) =>
     StatusCode(StatusCodes.Status403Forbidden, new ProblemDetails
     {
