@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { Alert, Button, Card, Col, Form, Row, Spinner } from "react-bootstrap";
 import * as SessionService from './SessionService'
 import { fetchCurrentUser } from "../account/AccountService";
-import type { SessionFilter, StudySession } from "../types/session";
+import type { SessionFilter, StudySession, StudySessionUpdateDto } from "../types/session";
 
 const emptyFilter: SessionFilter = { subject: '', date: '' }
 
@@ -24,6 +24,16 @@ export default function SessionsListPage() {
     const [form, setForm] = useState<SessionFilter>(emptyFilter)
     const [filter, setFilter] = useState<SessionFilter>(emptyFilter)
     const [actionError, setActionError] = useState('')
+
+    // Holds the session and form values while editing the study session.
+    const [editingSession, setEditingSession] = useState<StudySession | null>(null)
+    const [sessionForm, setSessionForm] = useState<StudySessionUpdateDto>({
+        title: '',
+        subject: '',
+        maxParticipants: 4,
+        isOpen: true,
+    })
+    const [editError, setEditError] = useState('')
 
     const { data: user } = useQuery({
         queryKey: ['current-user'],
@@ -98,6 +108,7 @@ export default function SessionsListPage() {
         }
 
         const isFull = session.participantCount >= session.maxParticipants
+        const canEdit = session.isOwner || user.isAdmin
         const canDelete = session.isOwner || user.isAdmin
 
         return (
@@ -120,6 +131,25 @@ export default function SessionsListPage() {
                         onClick={() => joinMutation.mutate(session.studySessionId)}
                     >
                         {isFull ? 'Full' : 'Join'}
+                    </Button>
+                )}
+
+                {canEdit && (
+                    <Button
+                        size="sm"
+                        variant="outline-success"
+                        onClick={() => {
+                            setEditingSession(session)
+                            setSessionForm({
+                                title: session.title,
+                                subject: session.subject ?? '',
+                                maxParticipants: session.maxParticipants,
+                                isOpen: session.isOpen,
+                            })
+                            setEditError('')
+                        }}
+                    >
+                        Edit
                     </Button>
                 )}
 
