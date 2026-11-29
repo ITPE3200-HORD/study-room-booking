@@ -27,6 +27,12 @@ public static class DbSeeder
         if (!await roleManager.RoleExistsAsync(studentRole))
             await roleManager.CreateAsync(new IdentityRole(studentRole));
 
+        // Checks if the student exists - if not, create it
+        if (string.IsNullOrWhiteSpace(studentEmail) || string.IsNullOrWhiteSpace(studentPassword))
+        {
+            return;
+        }
+        
         var user = await userManager.FindByEmailAsync(studentEmail);
 
         if (user == null)
