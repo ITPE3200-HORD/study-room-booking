@@ -9,12 +9,12 @@ namespace study_room_booking.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Roles = "Admin")]
-public class RoomAPIController : ControllerBase
+public class RoomController : ControllerBase
 {
     private readonly IRoomRepository _roomRepository;
-    private readonly ILogger<RoomAPIController> _logger;
+    private readonly ILogger<RoomController> _logger;
 
-    public RoomAPIController(IRoomRepository roomRepository, ILogger<RoomAPIController> logger)
+    public RoomController(IRoomRepository roomRepository, ILogger<RoomController> logger)
     {
         _roomRepository = roomRepository;
         _logger = logger;
