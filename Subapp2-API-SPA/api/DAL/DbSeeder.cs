@@ -18,12 +18,6 @@ public static class DbSeeder
         var studentEmail = configuration["StudentUser:Email"];
         var studentPassword = configuration["StudentUser:Password"];
 
-        //Checks if the student exists - if not, create it
-        if (string.IsNullOrWhiteSpace(studentEmail) || string.IsNullOrWhiteSpace(studentPassword))
-        {
-            return;
-        }
-
         if (!await roleManager.RoleExistsAsync(studentRole))
             await roleManager.CreateAsync(new IdentityRole(studentRole));
 
@@ -32,7 +26,7 @@ public static class DbSeeder
         {
             return;
         }
-        
+
         var user = await userManager.FindByEmailAsync(studentEmail);
 
         if (user == null)
